@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>استودیو انیمیشن لوته | سند تولید (مهدی، امین، نورا)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&family=Vazirmatn:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-paper: #FAF7F2;
+      --card-bg: #FFFFFF;
+      --border-soft: #E8E0D5;
+      --text-main: #2D2620;
+      --text-muted: #70655C;
+      --emerald: #1B4332;
+      --amber: #B45309;
+      --navy: #1D3557;
+      --purple: #4C1D95;
+      --coral: #E05A47;
+    }
+    body {
+      font-family: 'Vazirmatn', system-ui, sans-serif;
+      background-color: var(--bg-paper);
+      color: var(--text-main);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .font-en { font-family: 'Plus Jakarta Sans', sans-serif; direction: ltr; display: inline-block; }
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      box-shadow: 0 2px 12px rgba(45, 38, 32, 0.04);
+    }
+    .tab-btn {
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+    .tab-btn.active {
+      background-color: var(--navy);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(29, 53, 87, 0.2);
+    }
+    input, textarea, select {
+      font-size: 16px !important; /* جلوگیری از زوم ناخواسته در آیفون */
+    }
+    @media print {
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-16">
+
+  <!-- Header -->
+  <header class="bg-white border-b border-[#E8E0D5] sticky top-0 z-40 no-print">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-[#1D3557] text-white flex items-center justify-center text-xl shadow">🎬</div>
+        <div>
+          <h1 class="font-extrabold text-base md:text-lg text-[#1D3557]">سند تولید انیمیشن لوته</h1>
+          <p class="text-xs text-[#70655C]">استودیو مهدی، امین و نورا • نسخه حرفه‌ای (هالیوود پایپ‌لاین)</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <select id="activeUser" onchange="saveMeta()" class="bg-[#FAF7F2] border border-[#E8E0D5] rounded-lg px-2.5 py-1.5 text-sm font-medium">
+          <option value="امین">ویرایشگر: امین</option>
+          <option value="مهدی">ویرایشگر: مهدی</option>
+          <option value="نورا">ویرایشگر: نورا</option>
+        </select>
+        <button onclick="saveSnapshot()" class="bg-[#4C1D95] text-white px-3 py-1.5 rounded-lg text-xs font-bold hover:opacity-90">📸 ثبت اسنپ‌شات</button>
+        <button onclick="exportJSON()" class="bg-[#1B4332] text-white px-3 py-1.5 rounded-lg text-xs font-bold hover:opacity-90">⬇️ خروجی JSON</button>
+        <label class="bg-[#B45309] text-white px-3 py-1.5 rounded-lg text-xs font-bold hover:opacity-90 cursor-pointer">
+          ⬆️ بازیابی
+          <input type="file" accept=".json" onchange="importJSON(event)" class="hidden" />
+        </label>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="max-w-7xl mx-auto px-4 pb-2.5 flex gap-2 overflow-x-auto no-scrollbar">
+      <button onclick="switchTab('roadmap')" id="tab-roadmap" class="tab-btn active px-4 py-2 rounded-xl text-xs md:text-sm font-bold bg-[#FAF7F2]">🗺 نقشه راه</button>
+      <button onclick="switchTab('episodes')" id="tab-episodes" class="tab-btn px-4 py-2 rounded-xl text-xs md:text-sm font-bold bg-[#FAF7F2]">✍️ اتاق نگارش قسمت</button>
+      <button onclick="switchTab('shotlist')" id="tab-shotlist" class="tab-btn px-4 py-2 rounded-xl text-xs md:text-sm font-bold bg-[#FAF7F2]">🎥 سکانس و پلان (Pro)</button>
+      <button onclick="switchTab('characters')" id="tab-characters" class="tab-btn px-4 py-2 rounded-xl text-xs md:text-sm font-bold bg-[#FAF7F2]">🐱 کتابچه شخصیت‌ها</button>
+      <button onclick="switchTab('world')" id="tab-world" class="tab-btn px-4 py-2 rounded-xl text-xs md:text-sm font-bold bg-[#FAF7F2]">🌍 دنیا و زبان بصری</button>
+      <button onclick="switchTab('history')" id="tab-history" class="tab-btn px-4 py-2 rounded-xl text-xs md:text-sm font-bold bg-[#FAF7F2]">🕒 تاریخچه نسخه‌ها</button>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 pt-6 space-y-6">
+
+    <!-- Save Status Toast -->
+    <div id="toast" class="hidden fixed bottom-5 left-5 bg-[#1B4332] text-white px-4 py-2.5 rounded-xl text-xs font-bold shadow-lg z-50">
+      ✅ ذخیره شد
+    </div>
+
+    <!-- TAB 1: ROADMAP -->
+    <section id="view-roadmap" class="space-y-4">
+      <div class="card p-4 bg-gradient-to-l from-[#1B4332]/5 to-white flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="font-bold text-[#1B4332] text-base">پیشرفت کلی پروژه</h2>
+          <p class="text-xs text-[#70655C]">برای تغییر وضعیت هر فاز روی دکمه وضعیت آن کلیک کنید.</p>
+        </div>
+        <div class="w-full md:w-64">
+          <div class="flex justify-between text-xs font-bold mb-1">
+            <span>تکمیل شده</span>
+            <span id="progress-text">0%</span>
+          </div>
+          <div class="w-full bg-[#E8E0D5] h-2.5 rounded-full overflow-hidden">
+            <div id="progress-bar" class="bg-[#1B4332] h-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="phases-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- TAB 2: EPISODES DRAFTING -->
+    <section id="view-episodes" class="hidden space-y-4">
+      <div class="card p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-sm font-bold text-[#1D3557]">انتخاب قسمت:</span>
+          <select id="ep-select" onchange="selectEpisode(this.value)" class="border border-[#E8E0D5] rounded-xl px-3 py-2 bg-[#FAF7F2] font-bold text-sm"></select>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="addEpisode()" class="bg-[#1D3557] text-white px-3 py-2 rounded-xl text-xs font-bold">+ قسمت جدید</button>
+          <button onclick="deleteEpisode()" class="bg-red-50 text-red-700 border border-red-200 px-3 py-2 rounded-xl text-xs font-bold">حذف</button>
+        </div>
+      </div>
+
+      <div id="episode-editor" class="space-y-4"></div>
+    </section>
+
+    <!-- TAB 3: HOLLYWOOD SHOT LIST (SEQUENCE & PLAN) -->
+    <section id="view-shotlist" class="hidden space-y-4">
+      <div class="card p-4 bg-[#1D3557] text-white flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="font-extrabold text-base md:text-lg">🎥 اتاق سکانس و پلان (استاندارد استودیویی)</h2>
+          <p class="text-xs text-white/80">تنظیم ترتیب سکانس‌ها و پلان‌ها، نماها، حرکت دوربین، Color Script، پایپ‌لاین تولید و دیالوگ/نجوای اختیاری.</p>
+        </div>
+        <div class="flex flex-wrap gap-3 text-center">
+          <div class="bg-white/10 px-3 py-1.5 rounded-xl">
+            <div class="text-[10px] text-white/70">تعداد سکانس</div>
+            <div id="stat-seqs" class="font-bold text-base">0</div>
+          </div>
+          <div class="bg-white/10 px-3 py-1.5 rounded-xl">
+            <div class="text-[10px] text-white/70">تعداد پلان</div>
+            <div id="stat-shots" class="font-bold text-base">0</div>
+          </div>
+          <div class="bg-white/10 px-3 py-1.5 rounded-xl">
+            <div class="text-[10px] text-white/70">زمان کل قسمت</div>
+            <div id="stat-duration" class="font-bold text-base">0:00</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-bold text-[#70655C]">فیلتر قسمت:</span>
+          <select id="shot-ep-select" onchange="selectEpisode(this.value)" class="border border-[#E8E0D5] rounded-xl px-3 py-1.5 bg-white font-bold text-sm"></select>
+        </div>
+        <button onclick="addSequence()" class="bg-[#E05A47] text-white px-4 py-2 rounded-xl text-xs font-bold shadow hover:opacity-90">+ افزودن سکانس جدید</button>
+      </div>
+
+      <div id="sequences-container" class="space-y-5"></div>
+    </section>
+
+    <!-- TAB 4: CHARACTERS -->
+    <section id="view-characters" class="hidden space-y-4">
+      <div id="characters-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- TAB 5: WORLD & VISUALS -->
+    <section id="view-world" class="hidden space-y-4">
+      <div class="card p-5 space-y-4">
+        <div class="flex justify-between items-center">
+          <h2 class="font-bold text-[#1D3557]">📍 لوکیشن‌های اصلی (هدف: ۵ تا ۸ لوکیشن تکرارشونده)</h2>
+          <span id="loc-count" class="text-xs font-bold bg-[#FAF7F2] px-2.5 py-1 rounded-lg border"></span>
+        </div>
+        <div id="locations-grid" class="grid grid-cols-2 md:grid-cols-4 gap-2"></div>
+        <div class="flex gap-2">
+          <input id="new-loc-input" type="text" placeholder="افزودن لوکیشن جدید (مثلاً: زیرشیروانی)..." class="flex-1 border border-[#E8E0D5] rounded-xl px-3 py-2 text-sm" />
+          <button onclick="addCustomLocation()" class="bg-[#1D3557] text-white px-4 py-2 rounded-xl text-xs font-bold">افزودن</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="card p-5 space-y-3">
+          <h3 class="font-bold text-[#4C1D95]">🎨 زبان بصری بدون دیالوگ</h3>
+          <textarea id="world-visual-rules" oninput="updateWorld('visualRules', this.value)" rows="5" class="w-full border border-[#E8E0D5] rounded-xl p-3 text-sm" placeholder="سبک انیمیشن ۲D، طراحی چهره، میزان اغراق، ریتم تدوین و پالت رنگی..."></textarea>
+        </div>
+        <div class="card p-5 space-y-3">
+          <h3 class="font-bold text-[#B45309]">🏷 هویت کانال یوتیوب</h3>
+          <textarea id="world-brand-rules" oninput="updateWorld('brandRules', this.value)" rows="5" class="w-full border border-[#E8E0D5] rounded-xl p-3 text-sm" placeholder="نام کانال، نام استودیو، موسیقی امضا (Signature)، شعار و قالب تایتل انگلیسی/فرانسوی..."></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 6: VERSION HISTORY -->
+    <section id="view-history" class="hidden space-y-4">
+      <div class="card p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="font-bold text-[#4C1D95]">🕒 تاریخچه نسخه‌های محلی (Snapshots)</h2>
+            <p class="text-xs text-[#70655C]">قبل از تغییرات بزرگ یک اسنپ‌شات بگیرید تا همیشه بتوانید به عقب برگردید.</p>
+          </div>
+          <button onclick="saveSnapshot()" class="bg-[#4C1D95] text-white px-4 py-2 rounded-xl text-xs font-bold">+ ثبت نسخه جدید</button>
+        </div>
+        <div id="history-list" class="space-y-2 pt-2"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const STORAGE_KEY = 'lotte_studio_pro_v3';
+
+    const DEFAULT_STATE = {
+      activeUser: 'امین',
+      currentEpId: 'ep-1',
+      phases: [
+        {
+          id: 'p0', title: 'ستون‌های قطعی (Locked)', color: 'border-r-[#1B4332]', badge: 'bg-[#1B4332]/10 text-[#1B4332]',
+          status: 'done', owner: 'تیم',
+          note: 'انیمیشن ۲D، بدون دیالوگ، روایت با تصویر/موسیقی/SFX، عناوین انگلیسی و فرانسوی.'
+        },
+        {
+          id: 'p1', title: 'فاز ۱: قفل کردن قوانین و مخاطب', color: 'border-r-[#B45309]', badge: 'bg-[#B45309]/10 text-[#B45309]',
+          status: 'in_progress', owner: 'امين',
+          note: 'تصمیم نهایی درباره مخاطب (۶–۱۰ یا ۷–۹ سال)، طیف واقعی تا جادویی، و وضعیت زنده بودن یا خیالی بودن توتو.'
+        },
+        {
+          id: 'p2', title: 'فاز ۲: کتابچه شخصیت‌ها و دنیا', color: 'border-r-[#1D3557]', badge: 'bg-[#1D3557]/10 text-[#1D3557]',
+          status: 'todo', owner: 'نورا',
+          note: 'تکمیل نقاط قوت و ضعف لوته، نحوه ابراز وجود توتو بدون حرف، و تفاوت‌های ۳ گربه.'
+        },
+        {
+          id: 'p3', title: 'فاز ۳: زبان بصری و پایلوت', color: 'border-r-[#4C1D95]', badge: 'bg-[#4C1D95]/10 text-[#4C1D95]',
+          status: 'todo', owner: 'مهدی',
+          note: 'انتخاب ۵–۸ لوکیشن اصلی، استوری‌بورد و تست بی‌صدا (Mute Test) قسمت پایلوت.'
+        }
+      ],
+      characters: [
+        { id: 'c1', name: 'لوته (Lotte)', role: 'قهرمان داستان — دختر ۷ ساله', strengths: 'کنجکاو، خلاق، مهربان', flaws: 'عجول، گاهی حسود یا لج‌باز', look: 'هنوز در حال طراحی', relation: 'توتو همراه همیشگی اوست.' },
+        { id: 'c2', name: 'توتو (Toto)', role: 'عروسک / دوست صمیمی', strengths: 'همراه وفادار', flaws: 'آیا می‌ترسد یا اشتباه می‌کند؟', look: 'نامشخص', relation: 'زنده یا بخشی از تخیل لوته؟' },
+        { id: 'c3', name: 'گربه شماره ۱', role: 'نزدیک‌ترین گربه به لوته', strengths: 'آرام و مراقب', flaws: 'کمی تنبل', look: 'نامشخص', relation: 'با توتو: دوست' },
+        { id: 'c4', name: 'گربه شماره ۲', role: 'دردسرساز و شیطان', strengths: 'بازیگوش و سریع', flaws: 'دست‌وپاچلفتی', look: 'نامشخص', relation: 'توتو را اسباب‌بازی می‌بیند!' },
+        { id: 'c5', name: 'گربه شماره ۳', role: 'گربه سوم', strengths: 'باهوش', flaws: 'حسود یا مغرور', look: 'نامشخص', relation: 'با توتو: رقیب' }
+      ],
+      locations: [
+        { name: 'اتاق لوته', active: true },
+        { name: 'آشپزخانه', active: true },
+        { name: 'نشیمن', active: true },
+        { name: 'حیاط خانه', active: true },
+        { name: 'پارک محله', active: true },
+        { name: 'مدرسه', active: false },
+        { name: 'جنگل', active: false },
+        { name: 'اتاق زیرشیروانی', active: false }
+      ],
+      world: {
+        visualRules: 'انیمیشن دوبعدی با خطوط گرم، تاکید بر زبان بدن و اغراق کنترل‌شده در حالات چهره برای انتقال ترس، شادی و خشم بدون دیالوگ.',
+        brandRules: 'عناوین دو زبانه انگلیسی و فرانسوی برای بازار بین‌المللی یوتیوب.'
+      },
+      episodes: [
+        {
+          id: 'ep-1',
+          titleFa: 'پایلوت: بادبادک',
+          titleEn: 'The Kite',
+          titleFr: 'Le Cerf-Volant',
+          pillar: 'مهارت‌های اجتماعی (همکاری)',
+          want: 'لوته می‌خواهد بادبادکش را بسازد و به پرواز درآورد.',
+          obstacle: 'باد شدید و خراب شدن مکرر بادبادک.',
+          decision: 'سعی می‌کند به‌تنهایی همه‌چیز را درست کند.',
+          mistake: 'عصبانی می‌شود و از توتو و گربه‌ها کمک نمی‌گیرد.',
+          lesson: 'در پایان می‌فهمد با همکاری تیمی کارها ممکن می‌شود.',
+          muteTestPassed: false,
+          sequences: [
+            {
+              id: 'seq-1',
+              title: 'سکانس ۱: تلاش ناموفق در حیاط',
+              location: 'حیاط خانه',
+              timeOfDay: 'روز / آفتابی',
+              shots: [
+                {
+                  id: 'sh-1',
+                  size: 'WS (لانگ‌شات)',
+                  camera: 'Zoom In (زوم آرام)',
+                  duration: 6,
+                  colorScript: '#FFE8A3',
+                  pipeline: 'animatic',
+                  action: 'لوته با ذوق وسط حیاط می‌دود، بادبادک کوچک در دستش است و توتو کنار سبد نشسته.',
+                  dialogue: '',
+                  sfx: 'صدای باد ملایم + موسیقی شاد و کودکانه'
+                },
+                {
+                  id: 'sh-2',
+                  size: 'CU (کلوزآپ)',
+                  camera: 'Static (ثابت)',
+                  duration: 4,
+                  colorScript: '#F4A261',
+                  pipeline: 'storyboard',
+                  action: 'نخ بادبادک پاره می‌شود؛ چشمان لوته درشت می‌شود و ابروهایش از ناراحتی بالا می‌رود.',
+                  dialogue: '(نفس عمیق / هوف!)',
+                  sfx: 'صدای پاره شدن نخ + مکث ناگهانی موسیقی'
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      snapshots: []
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        return JSON.parse(raw);
+      } catch {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function persist(showMsg = true) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (showMsg) {
+        const t = document.getElementById('toast');
+        t.classList.remove('hidden');
+        clearTimeout(window.__toastTimer);
+        window.__toastTimer = setTimeout(() => t.classList.add('hidden'), 1500);
+      }
+    }
+
+    function saveMeta() {
+      state.activeUser = document.getElementById('activeUser').value;
+      persist(false);
+    }
+
+    function switchTab(name) {
+      document.querySelectorAll('main > section').forEach(el => el.classList.add('hidden'));
+      document.getElementById('view-' + name).classList.remove('hidden');
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      document.getElementById('tab-' + name).classList.add('active');
+      renderAll();
+    }
+
+    function getCurrentEp() {
+      return state.episodes.find(e => e.id === state.currentEpId) || state.episodes[0];
+    }
+
+    function selectEpisode(id) {
+      state.currentEpId = id;
+      persist(false);
+      renderAll();
+    }
+
+    /* ---------- RENDER ROADMAP ---------- */
+    function renderRoadmap() {
+      const container = document.getElementById('phases-container');
+      const doneCount = state.phases.filter(p => p.status === 'done').length;
+      const pct = Math.round((doneCount / state.phases.length) * 100);
+      document.getElementById('progress-bar').style.width = pct + '%';
+      document.getElementById('progress-text').textContent = pct + '%';
+
+      const statusLabels = { todo: 'شروع نشده', in_progress: 'در حال انجام', done: 'تکمیل شده ✅' };
+
+      container.innerHTML = state.phases.map((p, idx) => `
+        <div class="card p-4 border-r-4 ${p.color} space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <h3 class="font-bold text-sm md:text-base">${p.title}</h3>
+            <span class="text-[11px] font-bold px-2 py-1 rounded-lg ${p.badge}">${statusLabels[p.status]}</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <select onchange="updatePhase(${idx}, 'status', this.value)" class="border border-[#E8E0D5] rounded-lg px-2 py-1.5 text-xs bg-[#FAF7F2]">
+              <option value="todo" ${p.status==='todo'?'selected':''}>شروع نشده</option>
+              <option value="in_progress" ${p.status==='in_progress'?'selected':''}>در حال انجام</option>
+              <option value="done" ${p.status==='done'?'selected':''}>تکمیل شده</option>
+            </select>
+            <select onchange="updatePhase(${idx}, 'owner', this.value)" class="border border-[#E8E0D5] rounded-lg px-2 py-1.5 text-xs bg-[#FAF7F2]">
+              <option value="تیم" ${p.owner==='تیم'?'selected':''}>مسئول: کل تیم</option>
+              <option value="امین" ${p.owner==='امین'?'selected':''}>مسئول: امین</option>
+              <option value="مهدی" ${p.owner==='مهدی'?'selected':''}>مسئول: مهدی</option>
+              <option value="نورا" ${p.owner==='نورا'?'selected':''}>مسئول: نورا</option>
+            </select>
+          </div>
+          <textarea oninput="updatePhase(${idx}, 'note', this.value)" rows="3" class="w-full border border-[#E8E0D5] rounded-xl p-2.5 text-xs md:text-sm" placeholder="یادداشت و تصمیمات این فاز...">${p.note}</textarea>
+        </div>
+      `).join('');
+    }
+
+    function updatePhase(idx, key, val) {
+      state.phases[idx][key] = val;
+      persist(false);
+      if (key === 'status') renderRoadmap();
+    }
+
+    /* ---------- RENDER EPISODES ---------- */
+    function renderEpisodeSelectors() {
+      const options = state.episodes.map(e => `<option value="${e.id}" ${e.id===state.currentEpId?'selected':''}>${e.titleFa}</option>`).join('');
+      document.getElementById('ep-select').innerHTML = options;
+      document.getElementById('shot-ep-select').innerHTML = options;
+    }
+
+    function addEpisode() {
+      const id = 'ep-' + Date.now();
+      state.episodes.push({
+        id,
+        titleFa: `قسمت جدید ${state.episodes.length + 1}`,
+        titleEn: '',
+        titleFr: '',
+        pillar: 'احساسات',
+        want: '', obstacle: '', decision: '', mistake: '', lesson: '',
+        muteTestPassed: false,
+        sequences: []
+      });
+      state.currentEpId = id;
+      persist();
+      renderAll();
+    }
+
+    function deleteEpisode() {
+      if (state.episodes.length <= 1) return alert('حداقل یک قسمت باید باقی بماند.');
+      if (!confirm('این قسمت حذف شود؟')) return;
+      state.episodes = state.episodes.filter(e => e.id !== state.currentEpId);
+      state.currentEpId = state.episodes[0].id;
+      persist();
+      renderAll();
+    }
+
+    function updateEpField(key, val) {
+      const ep = getCurrentEp();
+      ep[key] = val;
+      persist(false);
+      if (key === 'titleFa') renderEpisodeSelectors();
+    }
+
+    function renderEpisodes() {
+      const ep = getCurrentEp();
+      document.getElementById('episode-editor').innerHTML = `
+        <div class="card p-5 space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div>
+              <label class="text-xs font-bold text-[#70655C]">عنوان فارسی</label>
+              <input value="${ep.titleFa}" oninput="updateEpField('titleFa', this.value)" class="w-full mt-1 border border-[#E8E0D5] rounded-xl px-3 py-2 text-sm font-bold" />
+            </div>
+            <div>
+              <label class="text-xs font-bold text-[#70655C]">Title (English)</label>
+              <input value="${ep.titleEn}" oninput="updateEpField('titleEn', this.value)" class="w-full mt-1 border border-[#E8E0D5] rounded-xl px-3 py-2 text-sm font-en" placeholder="The Kite" />
+            </div>
+            <div>
+              <label class="text-xs font-bold text-[#70655C]">Titre (Français)</label>
+              <input value="${ep.titleFr}" oninput="updateEpField('titleFr', this.value)" class="w-full mt-1 border border-[#E8E0D5] rounded-xl px-3 py-2 text-sm font-en" placeholder="Le Cerf-Volant" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
+            <div>
+              <label class="text-xs font-bold text-[#4C1D95]">۱. لوته در این قسمت چه می‌خواهد؟</label>
+              <textarea oninput="updateEpField('want', this.value)" rows="2" class="w-full mt-1 border border-[#E8E0D5] rounded-xl p-2.5 text-sm">${ep.want}</textarea>
+            </div>
+            <div>
+              <label class="text-xs font-bold text-[#4C1D95]">۲. چه چیزی مانع او می‌شود؟</label>
+              <textarea oninput="updateEpField('obstacle', this.value)" rows="2" class="w-full mt-1 border border-[#E8E0D5] rounded-xl p-2.5 text-sm">${ep.obstacle}</textarea>
+            </div>
+            <div>
+              <label class="text-xs font-bold text-[#4C1D95]">۳. چه تصمیمی می‌گیرد؟</label>
+              <textarea oninput="updateEpField('decision', this.value)" rows="2" class="w-full mt-1 border border-[#E8E0D5] rounded-xl p-2.5 text-sm">${ep.decision}</textarea>
+            </div>
+            <div>
+              <label class="text-xs font-bold text-[#4C1D95]">۴. چه اشتباهی می‌کند؟</label>
+              <textarea oninput="updateEpField('mistake', this.value)" rows="2" class="w-full mt-1 border border-[#E8E0D5] rounded-xl p-2.5 text-sm">${ep.mistake}</textarea>
+            </div>
+            <div class="md:col-span-2">
+              <label class="text-xs font-bold text-[#1B4332]">۵. چه چیزی یاد می‌گیرد / چه تغییری در او ایجاد می‌شود؟</label>
+              <textarea oninput="updateEpField('lesson', this.value)" rows="2" class="w-full mt-1 border border-[#E8E0D5] rounded-xl p-2.5 text-sm">${ep.lesson}</textarea>
+            </div>
+          </div>
+
+          <label class="flex items-center gap-2 bg-[#1B4332]/5 border border-[#1B4332]/20 p-3 rounded-xl cursor-pointer">
+            <input type="checkbox" ${ep.muteTestPassed ? 'checked' : ''} onchange="updateEpField('muteTestPassed', this.checked)" class="w-5 h-5 accent-[#1B4332]" />
+            <span class="text-sm font-bold text-[#1B4332]">تست بی‌صدا (Mute Test) پاس شد: احساسات بدون صدا و دیالوگ کاملاً قابل فهم هستند.</span>
+          </label>
+        </div>
+      `;
+    }
+
+    /* ---------- RENDER HOLLYWOOD SHOT LIST ---------- */
+    function addSequence() {
+      const ep = getCurrentEp();
+      ep.sequences.push({
+        id: 'seq-' + Date.now(),
+        title: `سکانس ${ep.sequences.length + 1}: عنوان سکانس`,
+        location: state.locations[0]?.name || 'حیاط خانه',
+        timeOfDay: 'روز / آفتابی',
+        shots: []
+      });
+      persist();
+      renderShotList();
+    }
+
+    function moveSequence(idx, dir) {
+      const seqs = getCurrentEp().sequences;
+      const target = idx + dir;
+      if (target < 0 || target >= seqs.length) return;
+      [seqs[idx], seqs[target]] = [seqs[target], seqs[idx]];
+      persist();
+      renderShotList();
+    }
+
+    function deleteSequence(idx) {
+      if (!confirm('این سکانس و تمام پلان‌های آن حذف شوند؟')) return;
+      getCurrentEp().sequences.splice(idx, 1);
+      persist();
+      renderShotList();
+    }
+
+    function updateSeq(idx, key, val) {
+      getCurrentEp().sequences[idx][key] = val;
+      persist(false);
+    }
+
+    function addShot(sIdx) {
+      getCurrentEp().sequences[sIdx].shots.push({
+        id: 'sh-' + Date.now(),
+        size: 'MS (مدیوم)',
+        camera: 'Static (ثابت)',
+        duration: 4,
+        colorScript: '#DCEEFB',
+        pipeline: 'concept',
+        action: '',
+        dialogue: '',
+        sfx: ''
+      });
+      persist();
+      renderShotList();
+    }
+
+    function moveShot(sIdx, pIdx, dir) {
+      const shots = getCurrentEp().sequences[sIdx].shots;
+      const target = pIdx + dir;
+      if (target < 0 || target >= shots.length) return;
+      [shots[pIdx], shots[target]] = [shots[target], shots[pIdx]];
+      persist();
+      renderShotList();
+    }
+
+    function deleteShot(sIdx, pIdx) {
+      getCurrentEp().sequences[sIdx].shots.splice(pIdx, 1);
+      persist();
+      renderShotList();
+    }
+
+    function updateShot(sIdx, pIdx, key, val) {
+      const ep = getCurrentEp();
+      ep.sequences[sIdx].shots[pIdx][key] = key === 'duration' ? Number(val || 0) : val;
+      persist(false);
+      if (key === 'duration') updateShotStats();
+    }
+
+    function updateShotStats() {
+      const ep = getCurrentEp();
+      let shotCount = 0;
+      let totalSec = 0;
+      ep.sequences.forEach(s => {
+        shotCount += s.shots.length;
+        s.shots.forEach(sh => totalSec += Number(sh.duration || 0));
+      });
+      const mins = Math.floor(totalSec / 60);
+      const secs = String(totalSec % 60).padStart(2, '0');
+      document.getElementById('stat-seqs').textContent = ep.sequences.length;
+      document.getElementById('stat-shots').textContent = shotCount;
+      document.getElementById('stat-duration').textContent = `${mins}:${secs}`;
+    }
+
+    function renderShotList() {
+      const ep = getCurrentEp();
+      updateShotStats();
+      const container = document.getElementById('sequences-container');
+      if (!ep.sequences.length) {
+        container.innerHTML = `<div class="card p-8 text-center text-[#70655C] text-sm">هنوز سکانسی ثبت نشده. روی دکمه «+ افزودن سکانس جدید» کلیک کنید.</div>`;
+        return;
+      }
+
+      const locOpts = state.locations.map(l => `<option value="${l.name}">${l.name}</option>`).join('');
+
+      container.innerHTML = ep.sequences.map((seq, sIdx) => `
+        <div class="card overflow-hidden border border-[#1D3557]/20">
+          <!-- Sequence Header -->
+          <div class="bg-[#FAF7F2] border-b border-[#E8E0D5] p-3.5 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2 flex-1">
+              <span class="bg-[#1D3557] text-white text-xs font-bold px-2.5 py-1 rounded-lg">S${String(sIdx+1).padStart(2,'0')}</span>
+              <input value="${seq.title}" oninput="updateSeq(${sIdx}, 'title', this.value)" class="border border-[#E8E0D5] rounded-lg px-2.5 py-1.5 text-sm font-bold bg-white flex-1 min-w-[180px]" />
+              <select onchange="updateSeq(${sIdx}, 'location', this.value)" class="border border-[#E8E0D5] rounded-lg px-2 py-1.5 text-xs bg-white">
+                <option value="${seq.location}" selected>${seq.location}</option>
+                ${locOpts}
+              </select>
+              <input value="${seq.timeOfDay}" oninput="updateSeq(${sIdx}, 'timeOfDay', this.value)" class="border border-[#E8E0D5] rounded-lg px-2 py-1.5 text-xs bg-white w-28" placeholder="روز / شب" />
+            </div>
+            <div class="flex items-center gap-1">
+              <button onclick="moveSequence(${sIdx}, -1)" title="بالا" class="px-2 py-1 bg-white border rounded-lg text-xs">⬆️</button>
+              <button onclick="moveSequence(${sIdx}, 1)" title="پایین" class="px-2 py-1 bg-white border rounded-lg text-xs">⬇️</button>
+              <button onclick="deleteSequence(${sIdx})" class="px-2 py-1 bg-red-50 text-red-700 border border-red-200 rounded-lg text-xs font-bold">حذف</button>
+            </div>
+          </div>
+
+          <!-- Shots -->
+          <div class="p-3 space-y-3">
+            ${seq.shots.map((sh, pIdx) => `
+              <div class="border border-[#E8E0D5] rounded-xl p-3 bg-white space-y-2.5 relative" style="border-right: 6px solid ${sh.colorScript || '#E8E0D5'}">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="font-en text-xs font-extrabold bg-[#4C1D95]/10 text-[#4C1D95] px-2 py-1 rounded-md">S${String(sIdx+1).padStart(2,'0')}-P${String(pIdx+1).padStart(2,'0')}</span>
+                    <select onchange="updateShot(${sIdx},${pIdx},'size',this.value)" class="border rounded-lg px-2 py-1 text-xs bg-[#FAF7F2]">
+                      ${['WS (لانگ‌شات)','MS (مدیوم)','MCU (مدیوم کلوزآپ)','CU (کلوزآپ)','ECU (اکستریم کلوزآپ)','OTS (اوور شولدر)','POV'].map(o => `<option ${sh.size===o?'selected':''}>${o}</option>`).join('')}
+                    </select>
+                    <select onchange="updateShot(${sIdx},${pIdx},'camera',this.value)" class="border rounded-lg px-2 py-1 text-xs bg-[#FAF7F2]">
+                      ${['Static (ثابت)','Pan (پن)','Tilt (تیلت)','Zoom In (زوم)','Zoom Out','Track (دنبال‌کننده)','Handheld'].map(o => `<option ${sh.camera===o?'selected':''}>${o}</option>`).join('')}
+                    </select>
+                    <label class="flex items-center gap-1 text-xs font-bold">
+                      <span>زمان (ث):</span>
+                      <input type="number" min="1" value="${sh.duration}" oninput="updateShot(${sIdx},${pIdx},'duration',this.value)" class="w-14 border rounded-lg px-1.5 py-1 text-center" />
+                    </label>
+                    <label class="flex items-center gap-1 text-xs" title="رنگ غالب / Color Script">
+                      <input type="color" value="${sh.colorScript || '#FFE8A3'}" oninput="updateShot(${sIdx},${pIdx},'colorScript',this.value); this.closest('.relative').style.borderRightColor=this.value" class="w-7 h-7 rounded cursor-pointer border-0" />
+                    </label>
+                    <select onchange="updateShot(${sIdx},${pIdx},'pipeline',this.value)" class="border rounded-lg px-2 py-1 text-xs font-bold bg-[#1B4332]/5 text-[#1B4332]">
+                      <option value="concept" ${sh.pipeline==='concept'?'selected':''}>۱. ایده</option>
+                      <option value="storyboard" ${sh.pipeline==='storyboard'?'selected':''}>۲. استوری‌بورد</option>
+                      <option value="animatic" ${sh.pipeline==='animatic'?'selected':''}>۳. انیماتیک</option>
+                      <option value="animation" ${sh.pipeline==='animation'?'selected':''}>۴. انیمیشن</option>
+                      <option value="color" ${sh.pipeline==='color'?'selected':''}>۵. رنگ و نور</option>
+                      <option value="sfx" ${sh.pipeline==='sfx'?'selected':''}>۶. صداگذاری</option>
+                      <option value="final" ${sh.pipeline==='final'?'selected':''}>✅ آماده انتشار</option>
+                    </select>
+                  </div>
+                  <div class="flex items-center gap-1">
+                    <button onclick="moveShot(${sIdx},${pIdx},-1)" class="px-2 py-1 bg-[#FAF7F2] rounded-lg text-xs">⬆️</button>
+                    <button onclick="moveShot(${sIdx},${pIdx},1)" class="px-2 py-1 bg-[#FAF7F2] rounded-lg text-xs">⬇️</button>
+                    <button onclick="deleteShot(${sIdx},${pIdx})" class="px-2 py-1 bg-red-50 text-red-600 rounded-lg text-xs">✕</button>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
+                  <div>
+                    <label class="text-[11px] font-bold text-[#70655C]">اکشن بصری و بازی شخصیت (بدون کلام)</label>
+                    <textarea oninput="updateShot(${sIdx},${pIdx},'action',this.value)" rows="2" class="w-full mt-0.5 border border-[#E8E0D5] rounded-lg p-2 text-xs md:text-sm" placeholder="مثلاً: لوته شانه‌هایش را بالا می‌اندازد و با ترس به پشت سرش نگاه می‌کند...">${sh.action}</textarea>
+                  </div>
+                  <div>
+                    <label class="text-[11px] font-bold text-[#4C1D95]">دیالوگ / نجوا / صوت (اختیاری)</label>
+                    <textarea oninput="updateShot(${sIdx},${pIdx},'dialogue',this.value)" rows="2" class="w-full mt-0.5 border border-[#E8E0D5] rounded-lg p-2 text-xs md:text-sm" placeholder="در صورت نیاز دیالوگ یا واکنش صوتی را بنویسید...">${sh.dialogue}</textarea>
+                  </div>
+                  <div>
+                    <label class="text-[11px] font-bold text-[#1B4332]">افکت صوتی و موسیقی (SFX / Music)</label>
+                    <textarea oninput="updateShot(${sIdx},${pIdx},'sfx',this.value)" rows="2" class="w-full mt-0.5 border border-[#E8E0D5] rounded-lg p-2 text-xs md:text-sm" placeholder="مثلاً: صدای خش‌خش برگ، ضربه کوتاه پیانو...">${sh.sfx}</textarea>
+                  </div>
+                </div>
+              </div>
+            `).join('')}
+
+            <button onclick="addShot(${sIdx})" class="w-full border-2 border-dashed border-[#E8E0D5] hover:border-[#1D3557] text-[#1D3557] py-2 rounded-xl text-xs font-bold transition">+ افزودن پلان جدید به این سکانس</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    /* ---------- RENDER CHARACTERS ---------- */
+    function renderCharacters() {
+      document.getElementById('characters-container').innerHTML = state.characters.map((c, idx) => `
+        <div class="card p-4 space-y-2.5 border-t-4 border-t-[#1D3557]">
+          <input value="${c.name}" oninput="updateChar(${idx},'name',this.value)" class="w-full font-extrabold text-base text-[#1D3557] border-b border-transparent focus:border-[#E8E0D5] outline-none" />
+          <div class="text-xs font-bold text-[#E05A47]">${c.role}</div>
+          <div class="space-y-1.5 text-xs">
+            <label class="block"><span class="font-bold">نقاط قوت:</span><input value="${c.strengths}" oninput="updateChar(${idx},'strengths',this.value)" class="w-full mt-0.5 border border-[#E8E0D5] rounded-lg p-1.5" /></label>
+            <label class="block"><span class="font-bold">نقاط ضعف (مهم!):</span><input value="${c.flaws}" oninput="updateChar(${idx},'flaws',this.value)" class="w-full mt-0.5 border border-[#E8E0D5] rounded-lg p-1.5" /></label>
+            <label class="block"><span class="font-bold">ظاهر و طراحی:</span><input value="${c.look}" oninput="updateChar(${idx},'look',this.value)" class="w-full mt-0.5 border border-[#E8E0D5] rounded-lg p-1.5" /></label>
+            <label class="block"><span class="font-bold">رابطه با دیگران / توتو:</span><textarea oninput="updateChar(${idx},'relation',this.value)" rows="2" class="w-full mt-0.5 border border-[#E8E0D5] rounded-lg p-1.5">${c.relation}</textarea></label>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function updateChar(idx, key, val) {
+      state.characters[idx][key] = val;
+      persist(false);
+    }
+
+    /* ---------- RENDER WORLD ---------- */
+    function renderWorld() {
+      const activeCount = state.locations.filter(l => l.active).length;
+      document.getElementById('loc-count').textContent = `${activeCount} از ${state.locations.length} لوکیشن فعال`;
+      document.getElementById('locations-grid').innerHTML = state.locations.map((loc, idx) => `
+        <button onclick="toggleLoc(${idx})" class="p-2.5 rounded-xl border text-xs font-bold transition ${loc.active ? 'bg-[#1D3557] text-white border-[#1D3557]' : 'bg-[#FAF7F2] text-[#70655C] border-[#E8E0D5]'}">
+          ${loc.active ? '✅' : '⬜'} ${loc.name}
+        </button>
+      `).join('');
+      document.getElementById('world-visual-rules').value = state.world.visualRules;
+      document.getElementById('world-brand-rules').value = state.world.brandRules;
+    }
+
+    function toggleLoc(idx) {
+      state.locations[idx].active = !state.locations[idx].active;
+      persist();
+      renderWorld();
+    }
+
+    function addCustomLocation() {
+      const input = document.getElementById('new-loc-input');
+      const name = input.value.trim();
+      if (!name) return;
+      state.locations.push({ name, active: true });
+      input.value = '';
+      persist();
+      renderWorld();
+    }
+
+    function updateWorld(key, val) {
+      state.world[key] = val;
+      persist(false);
+    }
+
+    /* ---------- SNAPSHOTS & BACKUP ---------- */
+    function saveSnapshot() {
+      const label = prompt('یک نام کوتاه برای این نسخه بنویسید:', `نسخه ${new Date().toLocaleDateString('fa-IR')}`);
+      if (!label) return;
+      const copy = structuredClone(state);
+      delete copy.snapshots;
+      state.snapshots.unshift({
+        id: Date.now(),
+        label,
+        by: state.activeUser,
+        date: new Date().toLocaleString('fa-IR'),
+        data: copy
+      });
+      if (state.snapshots.length > 20) state.snapshots.pop();
+      persist();
+      renderHistory();
+    }
+
+    function restoreSnapshot(idx) {
+      if (!confirm('آیا می‌خواهید کل پروژه به این نسخه برگردانده شود؟')) return;
+      const snaps = state.snapshots;
+      state = structuredClone(snaps[idx].data);
+      state.snapshots = snaps;
+      persist();
+      renderAll();
+    }
+
+    function renderHistory() {
+      const el = document.getElementById('history-list');
+      if (!state.snapshots.length) {
+        el.innerHTML = `<div class="text-xs text-[#70655C] py-4">هنوز اسنپ‌شاتی ثبت نشده است.</div>`;
+        return;
+      }
+      el.innerHTML = state.snapshots.map((s, idx) => `
+        <div class="flex items-center justify-between bg-[#FAF7F2] border border-[#E8E0D5] rounded-xl p-3">
+          <div>
+            <div class="font-bold text-sm">${s.label}</div>
+            <div class="text-[11px] text-[#70655C]">ثبت شده توسط ${s.by} • ${s.date}</div>
+          </div>
+          <button onclick="restoreSnapshot(${idx})" class="bg-[#1D3557] text-white px-3 py-1.5 rounded-lg text-xs font-bold">بازیابی</button>
+        </div>
+      `).join('');
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `lotte-studio-backup-${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+    }
+
+    function importJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          state = JSON.parse(ev.target.result);
+          persist();
+          renderAll();
+        } catch {
+          alert('فایل JSON نامعتبر است.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function renderAll() {
+      document.getElementById('activeUser').value = state.activeUser || 'امین';
+      renderRoadmap();
+      renderEpisodeSelectors();
+      renderEpisodes();
+      renderShotList();
+      renderCharacters();
+      renderWorld();
+      renderHistory();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
